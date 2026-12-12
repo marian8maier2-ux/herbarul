@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Herbarul meu</title>
+<meta name="theme-color" content="#1d4a31">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;1,7..72,500;1,7..72,600&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1410);--ink:light-dark(#13201a,#e4eee7);--mut:light-dark(#56675d,#9db2a5);--line:light-dark(#dbe4de,#24332a);--card:light-dark(#f2f6f1,#151f19);--g:light-dark(#1d4a31,#14331f);--gi:#eaf3e4;--acc:#c6e34a;--ok:light-dark(#1f7a3d,#5fcf84);--warn:light-dark(#9a6200,#f0b44a);--bad:light-dark(#b3141f,#ff6b6b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.lat{font-family:Literata,Georgia,serif}
+.lat{font-style:italic}
+button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px}
+button.pri{background:var(--g);color:var(--gi);border-color:transparent;font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--g);color:var(--gi);padding:20px 16px 18px}
+.wrap{max-width:1240px;margin:0 auto}
+header .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(32px,7vw,48px);line-height:1.05;font-weight:600}
+header p{margin:4px 0 0;opacity:.8}
+header button.pri{background:var(--acc);color:#13201a}
+.searchbar{position:sticky;top:0;z-index:5;background:var(--g);padding:0 16px 14px}
+.searchbar input{width:100%;min-height:50px;border-radius:12px;border:0;padding:0 16px;background:var(--gi);color:#13201a}
+#status{max-width:1240px;margin:10px auto 0;padding:0 16px;color:var(--mut)}
+#status:empty{display:none}
+
+main{max-width:1240px;margin:0 auto;padding:16px 16px 48px}
+.letter{font-family:Literata,serif;font-size:22px;font-weight:600;color:var(--ok);margin:22px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.pc{display:flex;gap:12px;align-items:center;text-align:start;padding:8px;height:auto;min-height:88px;background:var(--card);border:1px solid var(--line);border-radius:14px;width:100%}
+.pc img,.pc .noimg{width:72px;height:72px;border-radius:10px;object-fit:cover;flex:none;background:var(--line)}
+.pc .noimg{display:grid;place-items:center;color:var(--mut)}
+.pc b{display:block;font-family:Literata,serif;font-style:italic;font-weight:600;font-size:17px;line-height:1.25}
+.pc small{display:block;color:var(--mut);font-size:14px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
+.s-sigura{background:var(--ok)}.s-atentie{background:var(--warn)}.s-toxica{background:var(--bad)}.s-necunoscut{background:var(--mut)}
+.empty{display:grid;justify-items:center;text-align:center;gap:10px;padding:40px 10px;color:var(--mut)}
+.empty svg{width:min(60vw,240px);height:auto}
+.empty h2{color:var(--ink);margin:0;font-size:28px;line-height:1.1}
+.tools{margin-top:32px;border-top:1px solid var(--line);padding-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--mut);font-size:14px}
+.tools h3{width:100%;margin:8px 0 0;color:var(--ink);font-size:18px}
+textarea.out{width:100%;min-height:140px;margin-top:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:10px;font-size:13px;font-family:ui-monospace,monospace}
+.filebtn{margin-top:0;font-weight:400;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.filebtn input{position:absolute;width:1px;height:1px;opacity:0}
+.keyrow{display:flex;gap:8px;width:100%;flex-wrap:wrap}
+.keyrow input{flex:1 1 260px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 12px}
+
+#detailView{max-width:900px;margin:0 auto;padding:12px 16px 48px}
+.bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:14px}
+.gal img{flex:0 0 100%;width:100%;height:min(62vh,460px);object-fit:cover;scroll-snap-align:center;border-radius:14px;background:var(--line)}
+.galnav{display:flex;justify-content:center;gap:8px;margin-top:6px}
+#detailView h2{font-size:clamp(30px,7vw,44px);line-height:1.05;margin:16px 0 4px;font-style:italic}
+.ro{font-size:19px;margin:0}
+.fam{color:var(--mut);margin:2px 0 0}
+.badge{display:inline-flex;align-items:center;margin-top:12px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:600}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin-top:6px}
+.months span{font-size:12px;text-align:center;padding:6px 0;border-radius:6px;background:var(--card);color:var(--mut)}
+.months span.on{background:var(--ok);color:var(--bg);font-weight:600}
+dl{margin:20px 0 0}
+dt{font-size:14px;color:var(--mut);margin-top:18px;font-weight:600}
+dd{margin:2px 0 0;white-space:pre-wrap}
+dd a{color:var(--ok)}
+.danger{color:var(--bad)}
+.tag{font-size:12px;font-weight:600;color:var(--warn);margin-inline-start:6px}
+.verify{margin-top:32px;padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.verify h3{margin:0 0 4px;font-size:22px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--ok);font-weight:600;text-decoration:none}
+.cf{margin-top:14px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.cf h4{margin:0;font-size:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vd{font-size:12px;padding:2px 10px;border-radius:999px;color:#fff;font-weight:600}
+.v-corect{background:var(--ok)}.v-partial{background:var(--warn)}.v-gresit{background:var(--bad)}.v-lipseste{background:var(--mut)}
+.cf p{margin:6px 0 0;font-size:15px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;margin-top:8px}
+.two div{padding:8px 10px;border-radius:8px;background:var(--card);font-size:15px;white-space:pre-wrap}
+.two small{display:block;color:var(--mut);font-weight:600;font-size:12px}
+.two div.pick{outline:2px solid var(--ok)}
+.cf .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.confirm{margin-top:14px;padding:14px;border-radius:12px;border:1px solid var(--bad);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+#formView{max-width:760px;margin:0 auto;padding:12px 16px 64px}
+#formView h2{font-size:30px;line-height:1.1;margin:8px 0 16px}
+label{display:block;font-weight:600;margin-top:16px}
+label small{font-weight:400;color:var(--mut)}
+.f{width:100%;min-height:46px;margin-top:4px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:10px 12px}
+textarea.f{min-height:88px;resize:vertical}
+.mbtns{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:6px}
+.mbtns button{padding:0;font-size:14px}
+.mbtns button[aria-pressed=true]{background:var(--ok);color:var(--bg);border-color:transparent;font-weight:600}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.thumbs div{position:relative}
+.thumbs img{width:92px;height:92px;object-fit:cover;border-radius:10px;display:block}
+.thumbs button{position:absolute;top:4px;right:4px;min-height:32px;width:32px;padding:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;border:0}
+.upl{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px dashed var(--ok);color:var(--ok);margin-top:8px;cursor:pointer;font-weight:600}
+.upl input{position:absolute;width:1px;height:1px;opacity:0}
+.note{font-size:14px;color:var(--mut);margin:4px 0 0}
+.err{color:var(--bad);font-weight:600;margin-top:12px}
+.actions{position:sticky;bottom:0;background:var(--bg);padding:12px 0;margin-top:20px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+</style>
+</head>
+<body>
+
+<header><div class="wrap top">
+ <div><h1>Herbarul meu</h1><p id="count">Se încarcă plantele…</p></div>
+ <button class="pri" id="addBtn">+ Plantă nouă</button>
+</div></header>
+<div class="searchbar" id="searchWrap"><div class="wrap"><input id="q" type="search" placeholder="Caută după numele latinesc (sau românesc, familie)…" autocomplete="off" aria-label="Caută plantă"></div></div>
+<div id="status" role="status"></div>
+
+<main id="listView">
+ <div id="list"></div>
+ <div class="tools">
+  <h3>QGIS</h3>
+  <button id="csvBtn">Copiază CSV pentru QGIS</button>
+  <span>Plantele cu coordonate devin puncte în QGIS (Layer › Add Delimited Text Layer, X = lon, Y = lat, EPSG:4326).</span>
+  <textarea class="out" id="csvOut" hidden readonly aria-label="CSV exportat"></textarea>
+
+  <h3>Backup</h3>
+  <button id="expBtn">Descarcă backup (.json)</button>
+  <label class="filebtn">Importă backup<input type="file" id="impFile" accept="application/json,.json"></label>
+  <span>Datele stau doar pe acest dispozitiv. Fă backup des și păstrează fișierul în Drive. Cu el muți plantele și între telefon și laptop.</span>
+
+  <h3>Comparația cu Claude</h3>
+  <div class="keyrow"><input id="apiKey" type="password" placeholder="Cheia API Anthropic (sk-ant-…)" autocomplete="off" aria-label="Cheie API"><button id="keyBtn">Salvează cheia</button></div>
+  <span>Opțional. Cheia rămâne doar pe acest dispozitiv. Fiecare comparație costă puțin din creditul contului API (console.anthropic.com), separat de abonamentul Claude.</span>
+ </div>
+</main>
+
+<section id="detailView" hidden></section>
+
+<section id="formView" hidden>
+ <h2 id="formTitle">Plantă nouă</h2>
+ <form id="pf" novalidate>
+  <label for="f-latin">Nume latinesc * <small>— gen + specie, ex. Taraxacum officinale</small></label>
+  <input class="f lat" id="f-latin" required autocomplete="off" autocapitalize="sentences">
+  <label for="f-romana">Nume românești <small>— separate prin virgulă</small></label>
+  <input class="f" id="f-romana" autocomplete="off" placeholder="păpădie, lăptucă">
+  <label for="f-familia">Familia</label>
+  <input class="f" id="f-familia" autocomplete="off" placeholder="Asteraceae">
+
+  <label>Poze</label>
+  <div class="thumbs" id="thumbs"></div>
+  <label class="upl" id="uplLbl">+ Adaugă poze<input type="file" id="f-photos" accept="image/*" multiple></label>
+  <p class="note" id="uplNote">Pozele se micșorează automat ca să nu ocupe mult spațiu.</p>
+
+  <label>Când apare / înflorește <small>— atinge lunile</small></label>
+  <div class="mbtns" id="mbtns"></div>
+
+  <label for="f-locatie">Locație <small>— unde ai găsit-o</small></label>
+  <input class="f" id="f-locatie" autocomplete="off" placeholder="pădurea de lângă Firiza">
+  <label for="f-coord">Coordonate <small>— opțional, „lat, lon”</small></label>
+  <input class="f" id="f-coord" inputmode="decimal" autocomplete="off" placeholder="47.6567, 23.5681">
+  <p class="note">Pe telefon: în Google Maps ții apăsat pe loc și copiezi coordonatele de sus.</p>
+
+  <label for="f-sig">Siguranță</label>
+  <select class="f" id="f-sig">
+   <option value="necunoscut">Necunoscut</option><option value="sigura">Sigură</option><option value="atentie">Cu precauție</option><option value="toxica">Toxică</option>
+  </select>
+  <input class="f" id="f-signote" autocomplete="off" placeholder="ce parte e toxică, pentru cine, sursa…">
+  <p class="note">Notează și sursa. Nu consuma o plantă doar pe baza unei fișe sau a unei poze.</p>
+
+  <label for="f-cons">Cine o consumă <small>— animale, insecte, polenizatori</small></label>
+  <textarea class="f" id="f-cons"></textarea>
+  <label for="f-util">La ce e folosită</label>
+  <textarea class="f" id="f-util"></textarea>
+  <label for="f-note">Notițe <small>— curs, caractere de recunoaștere, observații</small></label>
+  <textarea class="f" id="f-note"></textarea>
+
+  <div class="err" id="formErr" role="alert"></div>
+  <div class="actions">
+   <button type="button" id="cancelBtn">Renunță</button>
+   <button type="submit" class="pri" id="saveBtn">Salvează</button>
+  </div>
+ </form>
+</section>
+
+<script src="store.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const MONTHS=['Ian','Feb','Mar','Apr','Mai','Iun','Iul','Aug','Sep','Oct','Noi','Dec'];
+const SAFE={sigura:'Sigură',atentie:'Cu precauție',toxica:'Toxică',necunoscut:'Siguranță necunoscută'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const img=id=>localAssets.url(id);   // înainte: '/_blob/'+id de pe serverul Anthropic
+const leaf='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 19c8 0 14-6 14-14C11 5 5 11 5 19Zm0 0 9-9"/></svg>';
+
+let db=null,assets=null,plants=[],loaded=false,view='list',curId=null;
+let editing=null,draft=[],newUploads=new Set(),months=new Set(),busy=0,saving=false;
+
+const status=t=>{$('#status').textContent=t};
+const sorted=()=>[...plants].sort((a,b)=>(a.latin||'').localeCompare(b.latin||'','la'));
+
+function show(v){
+ view=v;
+ $('#listView').hidden=v!=='list';$('#searchWrap').hidden=v!=='list';
+ $('#detailView').hidden=v!=='detail';$('#formView').hidden=v!=='form';
+ window.scrollTo(0,0);
+}
+
+/* ---------- listă ---------- */
+function renderList(){
+ const q=norm($('#q').value);
+ const n=plants.length;
+ $('#count').textContent=!loaded?'Se încarcă plantele…':n===1?'1 plantă în colecție':n+' plante în colecție';
+ const items=sorted().filter(p=>!q||[p.latin,p.romana,p.familia].some(f=>norm(f).includes(q)));
+ if(!loaded){$('#list').innerHTML='';return}
+ if(!n){$('#list').innerHTML=`<div class="empty"><svg viewBox="0 0 200 200"><path d="M100 185V70" stroke="var(--ok)" stroke-width="4"/><path d="M100 120c-40 0-62-26-62-62 40 0 62 26 62 62Z" fill="var(--ok)" opacity=".85"/><path d="M100 95c34 0 54-22 54-54-34 0-54 22-54 54Z" fill="var(--acc)"/><path d="M100 150c28 0 44-16 44-42-28 0-44 16-44 42Z" fill="var(--ok)" opacity=".6"/></svg><h2>Herbarul e gol</h2><p>Adaugă prima plantă cu butonul „+ Plantă nouă” sau importă un backup (jos).</p></div>`;return}
+ if(!items.length){$('#list').innerHTML=`<div class="empty"><h2>Nimic găsit</h2><p>Nicio plantă nu se potrivește cu „${esc($('#q').value)}”.</p></div>`;return}
+ let html='',last='';
+ for(const p of items){
+  const L=(p.latin||'?')[0].toUpperCase();
+  if(L!==last){if(last)html+='</div>';html+=`<div class="letter">${esc(L)}</div><div class="grid">`;last=L}
+  const ph=p.photos&&p.photos[0];
+  html+=`<button class="pc" data-id="${esc(p.id)}">${ph?`<img src="${img(ph.id)}" alt="" loading="lazy">`:`<span class="noimg">${leaf}</span>`}<span><b>${esc(p.latin)}</b><small>${esc(p.romana||'—')}</small><small><span class="dot s-${esc(p.siguranta||'necunoscut')}"></span>${esc(p.familia||SAFE[p.siguranta||'necunoscut'])}</small></span></button>`;
+ }
+ html+='</div>';
+ $('#list').innerHTML=html;
+}
+$('#list').addEventListener('click',e=>{const b=e.target.closest('.pc');if(b)openDetail(b.dataset.id)});
+$('#q').addEventListener('input',renderList);
+
+/* ---------- fișa ---------- */
+function openDetail(id){curId=id;show('detail');renderDetail()}
+function renderDetail(){
+ const p=plants.find(x=>x.id===curId);
+ const el=$('#detailView');
+ if(!p){el.innerHTML='<div class="bar"><button id="backBtn">← Înapoi</button></div><p>Planta nu mai există.</p>';return}
+ const ph=p.photos||[];
+ const lm=new Set(p.luni||[]);
+ const coords=typeof p.lat==='number'&&typeof p.lon==='number';
+ const osm=coords?`https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=15/${p.lat}/${p.lon}`:'';
+ const fromC=new Set(p.dinClaude||[]);
+ const tg=f=>fromC.has(f)?'<span class="tag">de la Claude</span>':'';
+ const row=(t,v,f)=>v?`<dt>${t}${tg(f)}</dt><dd>${esc(v)}</dd>`:'';
+ const L=encodeURIComponent((p.latin||'').trim().replace(/ /g,'_')),Q=encodeURIComponent((p.latin||'').trim());
+ el.innerHTML=`<div class="bar"><button id="backBtn">← Înapoi</button><button class="pri" id="editBtn">Editează</button></div>
+ ${ph.length?`<div class="gal" id="gal">${ph.map(x=>`<img src="${img(x.id)}" alt="Poză ${esc(p.latin)}">`).join('')}</div>${ph.length>1?'<div class="galnav"><button id="gPrev" aria-label="Poza anterioară">‹</button><button id="gNext" aria-label="Poza următoare">›</button></div>':''}`:''}
+ <h2>${esc(p.latin)}</h2>
+ ${p.romana?`<p class="ro">${esc(p.romana)}${tg('romana')}</p>`:''}
+ ${p.familia?`<p class="fam">Familia ${esc(p.familia)}${tg('familia')}</p>`:''}
+ <span class="badge"><span class="dot s-${esc(p.siguranta||'necunoscut')}"></span>${SAFE[p.siguranta]||SAFE.necunoscut}${tg('siguranta')}</span>
+ <dl>
+ ${p.sigurantaNote?`<dt>Despre siguranță${tg('siguranta')}</dt><dd>${esc(p.sigurantaNote)}</dd>`:''}
+ ${lm.size?`<dt>Când apare / înflorește${tg('luni')}</dt><dd><div class="months">${MONTHS.map((m,i)=>`<span class="${lm.has(i+1)?'on':''}">${m}</span>`).join('')}</div></dd>`:''}
+ ${p.locatie||coords?`<dt>Locație</dt><dd>${esc(p.locatie||'')}${coords?`${p.locatie?'\n':''}${p.lat}, ${p.lon} · <a href="${osm}" target="_blank" rel="noopener">vezi pe hartă</a>`:''}</dd>`:''}
+ ${row('Cine o consumă',p.consumatori,'consumatori')}${row('La ce e folosită',p.utilizari,'utilizari')}${row('Notițe',p.notite,'notite')}
+ </dl>
+ <div class="verify">
+  <h3>Verifică fișa</h3>
+  <p class="note">Ai completat din ce știi? Acum verifică la sursă și cere-mi părerea.</p>
+  <div class="links">
+   <a href="https://ro.wikipedia.org/wiki/${L}" target="_blank" rel="noopener">Wikipedia RO</a>
+   <a href="https://en.wikipedia.org/wiki/${L}" target="_blank" rel="noopener">Wikipedia EN</a>
+   <a href="https://powo.science.kew.org/results?q=${Q}" target="_blank" rel="noopener">POWO (Kew)</a>
+   <a href="https://www.gbif.org/species/search?q=${Q}" target="_blank" rel="noopener">GBIF</a>
+  </div>
+  <div id="cmpBox">${renderCmp(p)}</div>
+ </div>
+ <p style="margin-top:20px"><button class="danger" id="delBtn">Șterge planta</button></p>
+ <div id="confirmBox"></div>`;
+ const gal=$('#gal');
+ if(gal&&ph.length>1){
+  const go=d=>gal.scrollBy({left:d*gal.clientWidth,behavior:'smooth'});
+  $('#gPrev').onclick=()=>go(-1);$('#gNext').onclick=()=>go(1);
+ }
+ $('#editBtn').onclick=()=>openForm(p);
+ $('#delBtn').onclick=()=>{
+  $('#confirmBox').innerHTML=`<div class="confirm"><span>Ștergi definitiv <i>${esc(p.latin)}</i> și pozele ei? Rămâne doar în backup-urile pe care le-ai descărcat deja.</span><button class="pri" id="yesDel" style="background:var(--bad)">Da, șterge</button><button id="noDel">Nu</button></div>`;
+  $('#noDel').onclick=()=>{$('#confirmBox').innerHTML=''};
+  $('#yesDel').onclick=async()=>{
+   try{
+    await db.collection('plants').doc(p.id).delete();
+    for(const x of p.photos||[])assets.delete(x.id).catch(()=>{});
+    show('list');renderList();
+   }catch(e){$('#confirmBox').textContent='Nu am putut șterge: '+(e.message||e.code)}
+  };
+ };
+}
+$('#detailView').addEventListener('click',e=>{if(e.target.id==='backBtn'){show('list');renderList()}});
+document.addEventListener('keydown',e=>{
+ const gal=$('#gal');if(view!=='detail'||!gal)return;
+ if(e.key==='ArrowRight')gal.scrollBy({left:gal.clientWidth,behavior:'smooth'});
+ if(e.key==='ArrowLeft')gal.scrollBy({left:-gal.clientWidth,behavior:'smooth'});
+});
+
+/* ---------- comparare cu Claude (API direct, cu cheia ta) ---------- */
+const KEY='herbarul.apiKey', MODEL='claude-sonnet-5-5';
+const getKey=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
+const sample={
+ async json(prompt){
+  const key=getKey();
+  if(!key)throw {code:'no_key'};
+  if(!navigator.onLine)throw {code:'offline'};
+  const r=await fetch('https://api.anthropic.com/v1/messages',{
+   method:'POST',
+   headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+   body:JSON.stringify({model:MODEL,max_tokens:2000,messages:[{role:'user',content:prompt}]})
+  });
+  const body=await r.json().catch(()=>({}));
+  if(!r.ok)throw {code:r.status===429?'rate_limited':r.status===401?'bad_key':'http',message:(body.error&&body.error.message)||('HTTP '+r.status)};
+  const text=(body.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+  const a=text.indexOf('{'),b=text.lastIndexOf('}');
+  if(a<0||b<a)throw {message:'Claude nu a răspuns cu JSON.'};
+  return JSON.parse(text.slice(a,b+1));
+ }
+};
+const cmp={};
+let wq=Promise.resolve();
+const CF=[['latin','Nume latinesc'],['familia','Familia'],['romana','Nume românești'],['luni','Când apare / înflorește'],['siguranta','Siguranță'],['consumatori','Cine o consumă'],['utilizari','La ce e folosită']];
+const VD={corect:'Corect',partial:'Parțial',gresit:'Greșit',lipseste:'Necompletat'};
+const fmtMonths=a=>Array.isArray(a)&&a.length?a.map(m=>MONTHS[m-1]).filter(Boolean).join(', '):'';
+const cleanMonths=a=>Array.isArray(a)?[...new Set(a.map(Number).filter(m=>Number.isInteger(m)&&m>=1&&m<=12))].sort((x,y)=>x-y):[];
+function mineVal(p,f){
+ if(f==='luni')return fmtMonths(p.luni);
+ if(f==='siguranta')return (SAFE[p.siguranta]||SAFE.necunoscut)+(p.sigurantaNote?' — '+p.sigurantaNote:'');
+ return p[f]||'';
+}
+function theirVal(r,f){
+ const x=r[f]||{};
+ if(f==='luni')return fmtMonths(cleanMonths(x.valoare));
+ if(f==='siguranta')return (SAFE[x.valoare]||SAFE.necunoscut)+(x.nota?' — '+x.nota:'');
+ return typeof x.valoare==='string'?x.valoare:'';
+}
+function renderCmp(p){
+ if(!getKey())return '<p class="note">Ca să compari cu Claude, pune cheia API în secțiunea „Comparația cu Claude”, jos pe pagina principală.</p>';
+ const c=cmp[p.id];
+ const warn='<p class="note">Claude răspunde din ce știe, fără internet, și poate greși (mai ales la nume populare, perioade și toxicitate). Unde diferă, verifică pe linkurile de mai sus înainte să alegi.</p>';
+ if(!c)return `<button class="pri" data-act="cmp">Compară cu Claude</button>${warn}`;
+ if(c.state==='loading')return '<p>Claude se uită pe fișa ta… durează câteva secunde.</p>';
+ if(c.state==='error')return `<p class="err">${esc(c.msg)}</p><button data-act="cmp">Încearcă din nou</button>`;
+ const r=c.res;
+ return warn+CF.map(([f,label])=>{
+  const x=r[f];if(!x)return '';
+  const v=VD[x.verdict]?x.verdict:'partial';
+  const head=`<h4>${label}<span class="vd v-${v}">${VD[v]}</span></h4>${x.comentariu?`<p>${esc(x.comentariu)}</p>`:''}`;
+  if(f==='latin')return `<div class="cf">${head}</div>`;
+  const mine=mineVal(p,f),theirs=theirVal(r,f),ch=c.chosen[f];
+  const canTake=theirs&&v!=='corect'&&ch!=='claude';
+  return `<div class="cf">${head}<div class="two"><div class="${ch==='mine'?'pick':''}"><small>Al tău</small>${esc(mine||'—')}</div><div class="${ch==='claude'?'pick':''}"><small>Varianta Claude</small>${esc(theirs||'—')}</div></div>
+  ${ch?`<p class="note">${ch==='claude'?'Ai ales varianta Claude.':'Ai rămas la varianta ta.'}</p>`:canTake?`<div class="btns"><button data-act="mine" data-f="${f}">Rămân la a mea</button><button class="pri" data-act="take" data-f="${f}">Iau varianta Claude</button></div>`:''}</div>`;
+ }).join('');
+}
+const reCmp=()=>{const p=plants.find(x=>x.id===curId),b=$('#cmpBox');if(p&&b)b.innerHTML=renderCmp(p)};
+
+async function runCompare(p){
+ cmp[p.id]={state:'loading',chosen:{}};reCmp();
+ const fisa={latin:p.latin,familia:p.familia||'',romana:p.romana||'',luni:p.luni||[],siguranta:p.siguranta||'necunoscut',sigurantaNota:p.sigurantaNote||'',consumatori:p.consumatori||'',utilizari:p.utilizari||''};
+ const prompt=`Ești botanist și corectezi fișa unui student la biologie din România (Maramureș). El a completat-o din memorie ca să învețe. Pentru fiecare câmp dă varianta ta corectă și compar-o cu a lui, ca să înțeleagă unde a greșit.
+
+Fișa studentului (JSON): ${JSON.stringify(fisa)}
+
+Reguli:
+- Scrie în română, concis. Nu inventa: dacă nu ești sigur de ceva, spune asta în comentariu.
+- "latin": verifică doar scrierea și dacă numele e acceptat azi (sau e sinonim). Fără "valoare".
+- "luni": numere 1–12, când planta e vizibilă/înflorește în România.
+- "siguranta": "valoare" e exact una din: sigura, atentie, toxica, necunoscut; "nota" spune ce parte, pentru cine și de ce.
+- "romana": nume populare românești reale, separate prin virgulă.
+- "consumatori": animale/insecte/polenizatori care o consumă sau o folosesc.
+- "verdict" e exact unul din: corect, partial, gresit, lipseste (lipseste = studentul a lăsat câmpul gol).
+- "comentariu": cel mult 2 propoziții care explică diferența sau un detaliu de reținut pentru examen.
+
+Răspunde DOAR cu JSON valid, de forma:
+{"latin":{"verdict":"","comentariu":""},"familia":{"valoare":"","verdict":"","comentariu":""},"romana":{"valoare":"","verdict":"","comentariu":""},"luni":{"valoare":[],"verdict":"","comentariu":""},"siguranta":{"valoare":"","nota":"","verdict":"","comentariu":""},"consumatori":{"valoare":"","verdict":"","comentariu":""},"utilizari":{"valoare":"","verdict":"","comentariu":""}}`;
+ try{
+  const r=await sample.json(prompt);
+  if(!r||typeof r!=='object')throw {message:'Răspuns gol de la Claude.'};
+  cmp[p.id]={state:'done',res:r,chosen:{}};
+ }catch(e){
+  cmp[p.id]={state:'error',msg:
+   e.code==='rate_limited'?'Prea multe cereri deodată. Mai încearcă peste un minut.'
+   :e.code==='bad_key'?'Cheia API nu e validă. Verific-o în secțiunea de jos.'
+   :e.code==='offline'?'Ești offline. Comparația are nevoie de internet.'
+   :e.code==='no_key'?'Lipsește cheia API.'
+   :'Nu am putut obține comparația: '+(e.message||e.code||e)};
+ }
+ reCmp();
+}
+function takeClaude(p,f){
+ const c=cmp[p.id],x=c.res[f]||{};
+ const upd={};
+ if(f==='luni')upd.luni=cleanMonths(x.valoare);
+ else if(f==='siguranta'){upd.siguranta=SAFE[x.valoare]?x.valoare:'necunoscut';upd.sigurantaNote=String(x.nota||'')}
+ else upd[f]=String(x.valoare||'');
+ upd.dinClaude=[...new Set([...(p.dinClaude||[]),f])];
+ upd.updatedAt=Date.now();
+ c.chosen[f]='claude';reCmp();
+ wq=wq.then(()=>db.collection('plants').doc(p.id).update(upd)).catch(e=>{c.chosen[f]=undefined;reCmp();$('#cmpBox').insertAdjacentHTML('afterbegin',`<p class="err">Nu am putut salva: ${esc(e.message||e.code)}</p>`)});
+}
+$('#detailView').addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const p=plants.find(x=>x.id===curId);if(!p)return;
+ const a=b.dataset.act;
+ if(a==='cmp')runCompare(p);
+ else if(a==='mine'){cmp[p.id].chosen[b.dataset.f]='mine';reCmp()}
+ else if(a==='take')takeClaude(p,b.dataset.f);
+});
+
+$('#apiKey').value=getKey();
+$('#keyBtn').onclick=()=>{
+ const v=$('#apiKey').value.trim();
+ try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY);$('#keyBtn').textContent=v?'Salvată ✓':'Ștearsă ✓'}
+ catch(e){$('#keyBtn').textContent='Nu am putut salva'}
+ setTimeout(()=>{$('#keyBtn').textContent='Salvează cheia'},2000);
+};
+
+/* ---------- formular ---------- */
+$('#mbtns').innerHTML=MONTHS.map((m,i)=>`<button type="button" data-m="${i+1}" aria-pressed="false">${m}</button>`).join('');
+$('#mbtns').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const m=+b.dataset.m;months.has(m)?months.delete(m):months.add(m);
+ b.setAttribute('aria-pressed',months.has(m));
+});
+
+function renderThumbs(){
+ $('#thumbs').innerHTML=draft.map((x,i)=>`<div><img src="${img(x.id)}" alt=""><button type="button" data-i="${i}" aria-label="Scoate poza">×</button></div>`).join('');
+}
+$('#thumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){draft.splice(+b.dataset.i,1);renderThumbs()}});
+
+function openForm(p){
+ editing=p||null;draft=[...(p?.photos||[])];newUploads=new Set();months=new Set(p?.luni||[]);
+ $('#formTitle').textContent=p?'Editează planta':'Plantă nouă';
+ $('#f-latin').value=p?.latin||'';$('#f-romana').value=p?.romana||'';$('#f-familia').value=p?.familia||'';
+ $('#f-locatie').value=p?.locatie||'';
+ $('#f-coord').value=typeof p?.lat==='number'?`${p.lat}, ${p.lon}`:'';
+ $('#f-sig').value=p?.siguranta||'necunoscut';$('#f-signote').value=p?.sigurantaNote||'';
+ $('#f-cons').value=p?.consumatori||'';$('#f-util').value=p?.utilizari||'';$('#f-note').value=p?.notite||'';
+ for(const b of document.querySelectorAll('#mbtns button'))b.setAttribute('aria-pressed',months.has(+b.dataset.m));
+ $('#formErr').textContent='';
+ renderThumbs();show('form');
+}
+$('#addBtn').onclick=()=>{if(!db){status('Baza de date nu e disponibilă încă.');return}openForm(null)};
+
+async function shrink(file){
+ try{
+  const bmp=await createImageBitmap(file);
+  const sc=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85));
+ }catch(e){return file}
+}
+$('#f-photos').addEventListener('change',async e=>{
+ const files=[...e.target.files];e.target.value='';
+ if(!assets||!files.length)return;
+ busy+=files.length;$('#uplNote').textContent=`Se încarcă ${busy} poz${busy===1?'ă':'e'}…`;
+ for(const f of files){
+  try{const r=await assets.upload(await shrink(f));draft.push({id:r.id});newUploads.add(r.id);renderThumbs()}
+  catch(err){$('#formErr').textContent='O poză nu s-a putut salva: '+(err.message||err.name||err)}
+  busy--;
+  $('#uplNote').textContent=busy?`Se încarcă ${busy} poz${busy===1?'ă':'e'}…`:'Gata. Poți adăuga și altele.';
+ }
+});
+
+$('#cancelBtn').onclick=()=>{
+ for(const id of newUploads)assets.delete(id).catch(()=>{});
+ editing?openDetail(editing.id):(show('list'),renderList());
+};
+
+function parseCoord(s){
+ const m=String(s).match(/(-?\d+(?:[.,]\d+)?)\s*[,; ]\s*(-?\d+(?:[.,]\d+)?)/);
+ if(!m)return null;
+ const lat=parseFloat(m[1].replace(',','.')),lon=parseFloat(m[2].replace(',','.'));
+ return Math.abs(lat)<=90&&Math.abs(lon)<=180?{lat,lon}:null;
+}
+
+$('#pf').addEventListener('submit',async e=>{
+ e.preventDefault();if(saving)return;
+ const err=$('#formErr');err.textContent='';
+ let latin=$('#f-latin').value.trim().replace(/\s+/g,' ');
+ if(!latin){err.textContent='Numele latinesc e obligatoriu — după el cauți și sortezi.';$('#f-latin').focus();return}
+ latin=latin[0].toUpperCase()+latin.slice(1);
+ const dup=plants.find(p=>norm(p.latin)===norm(latin)&&p.id!==editing?.id);
+ if(dup){err.innerHTML=`Există deja o fișă pentru <i>${esc(dup.latin)}</i>. Editeaz-o pe aceea în loc să faci un duplicat.`;return}
+ if(busy){err.textContent='Așteaptă să se termine încărcarea pozelor.';return}
+ const cs=$('#f-coord').value.trim(),c=cs?parseCoord(cs):null;
+ if(cs&&!c){err.textContent='Coordonatele nu sunt valide. Scrie-le ca „47.6567, 23.5681” (latitudine, longitudine).';$('#f-coord').focus();return}
+ const data={
+  latin,romana:$('#f-romana').value.trim(),familia:$('#f-familia').value.trim(),
+  photos:draft,luni:[...months].sort((a,b)=>a-b),
+  locatie:$('#f-locatie').value.trim(),lat:c?c.lat:null,lon:c?c.lon:null,
+  siguranta:$('#f-sig').value,sigurantaNote:$('#f-signote').value.trim(),
+  consumatori:$('#f-cons').value.trim(),utilizari:$('#f-util').value.trim(),notite:$('#f-note').value.trim(),
+  createdAt:editing?.createdAt||Date.now(),updatedAt:Date.now()
+ };
+ const same=f=>f==='siguranta'?data.siguranta===editing.siguranta&&data.sigurantaNote===editing.sigurantaNote:JSON.stringify(data[f])===JSON.stringify(editing[f]);
+ data.dinClaude=editing?(editing.dinClaude||[]).filter(same):[];
+ if(editing)delete cmp[editing.id];
+ saving=true;$('#saveBtn').textContent='Se salvează…';
+ try{
+  const ref=editing?db.collection('plants').doc(editing.id):db.collection('plants').doc();
+  await ref.set(data);
+  if(editing){const keep=new Set(draft.map(x=>x.id));for(const x of editing.photos||[])if(!keep.has(x.id))assets.delete(x.id).catch(()=>{})}
+  newUploads=new Set();
+  if(!plants.some(p=>p.id===ref.id))plants.push({id:ref.id,...data});
+  openDetail(ref.id);
+ }catch(x){
+  err.textContent=x&&x.name==='QuotaExceededError'?'Nu mai e spațiu pe dispozitiv pentru aplicație.':'Nu am putut salva: '+(x.message||x.name||x);
+ }finally{saving=false;$('#saveBtn').textContent='Salvează'}
+});
+
+/* ---------- export CSV ---------- */
+$('#csvBtn').onclick=async()=>{
+ const q=v=>{v=String(v??'');return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const head=['latin','romana','familia','siguranta','luni','locatie','lat','lon','consumatori','utilizari'];
+ const rows=sorted().map(p=>[p.latin,p.romana,p.familia,p.siguranta,(p.luni||[]).map(m=>MONTHS[m-1]).join(' '),p.locatie,p.lat,p.lon,p.consumatori,p.utilizari].map(q).join(','));
+ const csv=[head.join(','),...rows].join('\n');
+ const out=$('#csvOut');out.value=csv;out.hidden=false;
+ try{await navigator.clipboard.writeText(csv);$('#csvBtn').textContent='Copiat ✓ — lipește într-un fișier .csv'}
+ catch(e){out.select();$('#csvBtn').textContent='Selectează textul de mai jos și copiază-l'}
+};
+
+/* ---------- backup: export / import ---------- */
+const toB64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob)});
+const fromB64=async d=>(await fetch(d)).blob();
+$('#expBtn').onclick=async()=>{
+ const b=$('#expBtn');b.textContent='Se pregătește…';
+ try{
+  const rows=await localDB.allPlants();
+  const photos={};
+  for(const r of rows)for(const x of r.data.photos||[]){
+   const blob=await localAssets.get(x.id);if(blob)photos[x.id]=await toB64(blob);
+  }
+  const out=JSON.stringify({app:'herbarul',versiune:1,exportat:new Date().toISOString(),plante:rows,poze:photos});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([out],{type:'application/json'}));
+  a.download=`herbarul-backup-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  b.textContent=`Descărcat ✓ (${rows.length} plante)`;
+ }catch(e){b.textContent='Eroare la backup: '+(e.message||e)}
+ setTimeout(()=>{b.textContent='Descarcă backup (.json)'},4000);
+};
+$('#impFile').addEventListener('change',async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{
+  const d=JSON.parse(await f.text());
+  if(d.app!=='herbarul'||!Array.isArray(d.plante))throw new Error('Fișierul nu e un backup Herbarul.');
+  let n=0,skip=0;
+  for(const r of d.plante){
+   const local=plants.find(p=>p.id===r.id);
+   // Dacă planta există deja, păstrăm varianta modificată mai recent.
+   if(local&&(local.updatedAt||0)>=(r.data.updatedAt||0)){skip++;continue}
+   for(const x of r.data.photos||[])if(d.poze&&d.poze[x.id])await localAssets.put(x.id,await fromB64(d.poze[x.id]));
+   await localDB.collection('plants').doc(r.id).set(r.data);n++;
+  }
+  status(`Import gata: ${n} plante adăugate sau actualizate${skip?`, ${skip} sărite (aici erau deja mai noi)`:''}.`);
+ }catch(x){status('Nu am putut importa: '+(x.message||x))}
+});
+
+/* ---------- pornire ---------- */
+renderList();
+(async()=>{
+ try{
+  db=localDB;assets=localAssets;
+  await assets.preloadAll();
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  db.collection('plants').onSnapshot(s=>{
+   plants=s.docs.map(d=>({id:d.id,...d.data()}));
+   loaded=true;
+   if(view==='list')renderList();else if(view==='detail')renderDetail();else $('#count').textContent=plants.length+' plante în colecție';
+  },e=>{loaded=true;status('Nu am putut încărca plantele: '+(e.message||e));renderList()});
+ }catch(e){loaded=true;status('Baza de date locală nu merge în acest browser: '+(e.message||e));renderList()}
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+}
+</script>
+</body>
+</html>
