@@ -1,1 +1,13 @@
-gfd
+So the app works by adding different types  of plants and all it starts by pressing new plant and from there you follow the instructions witch are pretty simple. Like when can you harvest it, what kind of plant is it, does it make fruits, who eats it, etc.  
+on short is like a big offline library where you can add the plants that you see when u walk outside.
+its still in work and i need to do a lot more to make it more convenient to use at a  larger scale.
+The code of the app is made with Claude but i try to learn as i go plus the ideas are mine since i wanted an app that helps you study ann i started from that and with the help of the AI i try to make it happen.
+<img width="1917" height="1077" alt="Screenshot 2026-12-15 224554" src="https://github.com/user-attachments/assets/6da94689-6f43-4123-b145-c68eccc3442b" /> this is the front page.
+<img width="1912" height="971" alt="Screenshot 2026-12-15 144343" src="https://github.com/user-attachments/assets/ccefca2b-afde-4d22-821a-2c9e62d04310" />
+<img width="1877" height="966" alt="Screenshot 2026-12-15 144415" src="https://github.com/user-attachments/assets/3d793a44-10f5-4778-b508-3572f0ddf5c5" />
+<img width="1910" height="955" alt="Screenshot 2026-12-15 144409" src="https://github.com/user-attachments/assets/6025907f-dead-4672-bff6-a1fb1b7a762f" /> this is how it looks when you try to add a plant.
+<img width="1827" height="952" alt="Screenshot 2026-12-15 144838" src="https://github.com/user-attachments/assets/405c1d66-59cb-490d-99c9-a1f65f1b11ef" />
+<img width="1837" height="957" alt="Screenshot 2026-12-15 144832" src="https://github.com/user-attachments/assets/066c5c89-77f9-4d67-a7c3-df2a5c08236e" />
+<img width="1887" height="977" alt="Screenshot 2026-12-15 144818" src="https://github.com/user-attachments/assets/04e7e605-37e4-4826-8c97-7e892687892a" /> and this is how it looks when u added the plant and take a look at it.
+<img width="1827" height="952" alt="Screenshot 2026-12-15 144838" src="https://github.com/user-attachments/assets/5a4b8a46-d5c3-41c7-9568-c046f67a06c2" /> as you can see here you can verify the contents that you wrote to see if its good by accesing the links to diffrent sites but only after you wrote from what you know that the thing about it and the learning and studying part of it.But dont worry if you dont know you can leave it empty and compleet it after.
+<img width="1917" height="1077" alt="Screenshot 2026-12-15 224554" src="https://github.com/user-attachments/assets/22d29505-a58a-49e0-8373-11c12dd74b09" /> you can compare the information with Claude but that's not recommended because it can say wrong answer's but to see something fast and search from there is pretty useful.     
