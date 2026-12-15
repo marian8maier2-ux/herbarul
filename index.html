@@ -41,8 +41,6 @@ main{max-width:1240px;margin:0 auto;padding:16px 16px 48px}
 .pc .noimg{display:grid;place-items:center;color:var(--mut)}
 .pc b{display:block;font-family:Literata,serif;font-style:italic;font-weight:600;font-size:17px;line-height:1.25}
 .pc small{display:block;color:var(--mut);font-size:14px}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
-.s-sigura{background:var(--ok)}.s-atentie{background:var(--warn)}.s-toxica{background:var(--bad)}.s-necunoscut{background:var(--mut)}
 .empty{display:grid;justify-items:center;text-align:center;gap:10px;padding:40px 10px;color:var(--mut)}
 .empty svg{width:min(60vw,240px);height:auto}
 .empty h2{color:var(--ink);margin:0;font-size:28px;line-height:1.1}
@@ -107,31 +105,35 @@ textarea.f{min-height:88px;resize:vertical}
 .err{color:var(--bad);font-weight:600;margin-top:12px}
 .actions{position:sticky;bottom:0;background:var(--bg);padding:12px 0;margin-top:20px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
 </style>
+<!-- decor.css vine DUPĂ stilul de mai sus, ca regulile lui (iconițe, insigne) să aibă câștig de cauză -->
+<link rel="stylesheet" href="decor.css">
 </head>
-<body>
+<body class="page-list">
 
 <header><div class="wrap top">
  <div><h1>Herbarul meu</h1><p id="count">Se încarcă plantele…</p></div>
- <button class="pri" id="addBtn">+ Plantă nouă</button>
+ <button class="pri ic ic-new" id="addBtn">Plantă nouă</button>
 </div></header>
 <div class="searchbar" id="searchWrap"><div class="wrap"><input id="q" type="search" placeholder="Caută după numele latinesc (sau românesc, familie)…" autocomplete="off" aria-label="Caută plantă"></div></div>
+<div class="ivy-top" id="ivyTop" aria-hidden="true"></div>
+<div class="ivy-side l" aria-hidden="true"></div><div class="ivy-side r" aria-hidden="true"></div>
 <div id="status" role="status"></div>
 
 <main id="listView">
  <div id="list"></div>
  <div class="tools">
   <h3>QGIS</h3>
-  <button id="csvBtn">Copiază CSV pentru QGIS</button>
+  <button class="ic ic-qgis" id="csvBtn">Copiază CSV pentru QGIS</button>
   <span>Plantele cu coordonate devin puncte în QGIS (Layer › Add Delimited Text Layer, X = lon, Y = lat, EPSG:4326).</span>
   <textarea class="out" id="csvOut" hidden readonly aria-label="CSV exportat"></textarea>
 
   <h3>Backup</h3>
-  <button id="expBtn">Descarcă backup (.json)</button>
-  <label class="filebtn">Importă backup<input type="file" id="impFile" accept="application/json,.json"></label>
+  <button class="ic ic-down" id="expBtn">Descarcă backup (.json)</button>
+  <label class="filebtn ic ic-up">Importă backup<input type="file" id="impFile" accept="application/json,.json"></label>
   <span>Datele stau doar pe acest dispozitiv. Fă backup des și păstrează fișierul în Drive. Cu el muți plantele și între telefon și laptop.</span>
 
   <h3>Comparația cu Claude</h3>
-  <div class="keyrow"><input id="apiKey" type="password" placeholder="Cheia API Anthropic (sk-ant-…)" autocomplete="off" aria-label="Cheie API"><button id="keyBtn">Salvează cheia</button></div>
+  <div class="keyrow"><input id="apiKey" type="password" placeholder="Cheia API Anthropic (sk-ant-…)" autocomplete="off" aria-label="Cheie API"><button class="ic ic-key" id="keyBtn">Salvează cheia</button></div>
   <span>Opțional. Cheia rămâne doar pe acest dispozitiv. Fiecare comparație costă puțin din creditul contului API (console.anthropic.com), separat de abonamentul Claude.</span>
  </div>
 </main>
@@ -164,7 +166,7 @@ textarea.f{min-height:88px;resize:vertical}
 
   <label for="f-sig">Siguranță</label>
   <select class="f" id="f-sig">
-   <option value="necunoscut">Necunoscut</option><option value="sigura">Sigură</option><option value="atentie">Cu precauție</option><option value="toxica">Toxică</option>
+   <option value="necunoscut">Necunoscut</option><option value="sigura">Sigură</option><option value="iritanta">Iritantă (iritații ale pielii / mucoaselor)</option><option value="toxica">Toxică (otrăvire, rar gravă)</option><option value="foarte_toxica">Foarte toxică (îți poate pune viața în pericol)</option>
   </select>
   <input class="f" id="f-signote" autocomplete="off" placeholder="ce parte e toxică, pentru cine, sursa…">
   <p class="note">Notează și sursa. Nu consuma o plantă doar pe baza unei fișe sau a unei poze.</p>
@@ -189,7 +191,8 @@ textarea.f{min-height:88px;resize:vertical}
 {
 const $=s=>document.querySelector(s);
 const MONTHS=['Ian','Feb','Mar','Apr','Mai','Iun','Iul','Aug','Sep','Oct','Noi','Dec'];
-const SAFE={sigura:'Sigură',atentie:'Cu precauție',toxica:'Toxică',necunoscut:'Siguranță necunoscută'};
+// "atentie" (Cu precauție) e valoarea veche; o tratăm ca "iritanta", ca fișele mai vechi să nu se strice.
+const SAFE={sigura:'Sigură',iritanta:'Iritantă',toxica:'Toxică',foarte_toxica:'Foarte toxică',atentie:'Iritantă',necunoscut:'Siguranță necunoscută'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 const img=id=>localAssets.url(id);   // înainte: '/_blob/'+id de pe serverul Anthropic
@@ -205,6 +208,7 @@ function show(v){
  view=v;
  $('#listView').hidden=v!=='list';$('#searchWrap').hidden=v!=='list';
  $('#detailView').hidden=v!=='detail';$('#formView').hidden=v!=='form';
+ $('#ivyTop').hidden=v!=='list';document.body.classList.toggle('page-list',v==='list');   // iedera doar pe pagina principală
  window.scrollTo(0,0);
 }
 
@@ -215,7 +219,7 @@ function renderList(){
  $('#count').textContent=!loaded?'Se încarcă plantele…':n===1?'1 plantă în colecție':n+' plante în colecție';
  const items=sorted().filter(p=>!q||[p.latin,p.romana,p.familia].some(f=>norm(f).includes(q)));
  if(!loaded){$('#list').innerHTML='';return}
- if(!n){$('#list').innerHTML=`<div class="empty"><svg viewBox="0 0 200 200"><path d="M100 185V70" stroke="var(--ok)" stroke-width="4"/><path d="M100 120c-40 0-62-26-62-62 40 0 62 26 62 62Z" fill="var(--ok)" opacity=".85"/><path d="M100 95c34 0 54-22 54-54-34 0-54 22-54 54Z" fill="var(--acc)"/><path d="M100 150c28 0 44-16 44-42-28 0-44 16-44 42Z" fill="var(--ok)" opacity=".6"/></svg><h2>Herbarul e gol</h2><p>Adaugă prima plantă cu butonul „+ Plantă nouă” sau importă un backup (jos).</p></div>`;return}
+ if(!n){$('#list').innerHTML=`<div class="empty"><svg viewBox="0 0 200 200"><path d="M100 185V70" stroke="var(--ok)" stroke-width="4"/><path d="M100 120c-40 0-62-26-62-62 40 0 62 26 62 62Z" fill="var(--ok)" opacity=".85"/><path d="M100 95c34 0 54-22 54-54-34 0-54 22-54 54Z" fill="var(--acc)"/><path d="M100 150c28 0 44-16 44-42-28 0-44 16-44 42Z" fill="var(--ok)" opacity=".6"/></svg><h2>Herbarul e gol</h2><p>Adaugă prima plantă cu butonul „Plantă nouă” sau importă un backup (jos).</p></div>`;return}
  if(!items.length){$('#list').innerHTML=`<div class="empty"><h2>Nimic găsit</h2><p>Nicio plantă nu se potrivește cu „${esc($('#q').value)}”.</p></div>`;return}
  let html='',last='';
  for(const p of items){
@@ -336,7 +340,7 @@ function renderCmp(p){
  if(!getKey())return '<p class="note">Ca să compari cu Claude, pune cheia API în secțiunea „Comparația cu Claude”, jos pe pagina principală.</p>';
  const c=cmp[p.id];
  const warn='<p class="note">Claude răspunde din ce știe, fără internet, și poate greși (mai ales la nume populare, perioade și toxicitate). Unde diferă, verifică pe linkurile de mai sus înainte să alegi.</p>';
- if(!c)return `<button class="pri" data-act="cmp">Compară cu Claude</button>${warn}`;
+ if(!c)return `<button class="pri ic ic-cmp" data-act="cmp">Compară cu Claude</button>${warn}`;
  if(c.state==='loading')return '<p>Claude se uită pe fișa ta… durează câteva secunde.</p>';
  if(c.state==='error')return `<p class="err">${esc(c.msg)}</p><button data-act="cmp">Încearcă din nou</button>`;
  const r=c.res;
@@ -364,7 +368,7 @@ Reguli:
 - Scrie în română, concis. Nu inventa: dacă nu ești sigur de ceva, spune asta în comentariu.
 - "latin": verifică doar scrierea și dacă numele e acceptat azi (sau e sinonim). Fără "valoare".
 - "luni": numere 1–12, când planta e vizibilă/înflorește în România.
-- "siguranta": "valoare" e exact una din: sigura, atentie, toxica, necunoscut; "nota" spune ce parte, pentru cine și de ce.
+- "siguranta": "valoare" e exact una din: sigura, iritanta, toxica, foarte_toxica, necunoscut (iritanta = doar iritații ale pielii sau mucoaselor; toxica = otrăvire, rar gravă; foarte_toxica = poate pune viața în pericol); "nota" spune ce parte, pentru cine și de ce.
 - "romana": nume populare românești reale, separate prin virgulă.
 - "consumatori": animale/insecte/polenizatori care o consumă sau o folosesc.
 - "verdict" e exact unul din: corect, partial, gresit, lipseste (lipseste = studentul a lăsat câmpul gol).
@@ -433,7 +437,7 @@ function openForm(p){
  $('#f-latin').value=p?.latin||'';$('#f-romana').value=p?.romana||'';$('#f-familia').value=p?.familia||'';
  $('#f-locatie').value=p?.locatie||'';
  $('#f-coord').value=typeof p?.lat==='number'?`${p.lat}, ${p.lon}`:'';
- $('#f-sig').value=p?.siguranta||'necunoscut';$('#f-signote').value=p?.sigurantaNote||'';
+ $('#f-sig').value=(p?.siguranta==='atentie'?'iritanta':p?.siguranta)||'necunoscut';$('#f-signote').value=p?.sigurantaNote||'';
  $('#f-cons').value=p?.consumatori||'';$('#f-util').value=p?.utilizari||'';$('#f-note').value=p?.notite||'';
  for(const b of document.querySelectorAll('#mbtns button'))b.setAttribute('aria-pressed',months.has(+b.dataset.m));
  $('#formErr').textContent='';
