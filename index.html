@@ -244,6 +244,7 @@ function renderDetail(){
  const lm=new Set(p.luni||[]);
  const coords=typeof p.lat==='number'&&typeof p.lon==='number';
  const osm=coords?`https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=15/${p.lat}/${p.lon}`:'';
+ const gmaps=coords?`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`:'';
  const fromC=new Set(p.dinClaude||[]);
  const tg=f=>fromC.has(f)?'<span class="tag">de la Claude</span>':'';
  const row=(t,v,f)=>v?`<dt>${t}${tg(f)}</dt><dd>${esc(v)}</dd>`:'';
@@ -257,7 +258,7 @@ function renderDetail(){
  <dl>
  ${p.sigurantaNote?`<dt>Despre siguranță${tg('siguranta')}</dt><dd>${esc(p.sigurantaNote)}</dd>`:''}
  ${lm.size?`<dt>Când apare / înflorește${tg('luni')}</dt><dd><div class="months">${MONTHS.map((m,i)=>`<span class="${lm.has(i+1)?'on':''}">${m}</span>`).join('')}</div></dd>`:''}
- ${p.locatie||coords?`<dt>Locație</dt><dd>${esc(p.locatie||'')}${coords?`${p.locatie?'\n':''}${p.lat}, ${p.lon} · <a href="${osm}" target="_blank" rel="noopener">vezi pe hartă</a>`:''}</dd>`:''}
+ ${p.locatie||coords?`<dt>Locație</dt><dd>${esc(p.locatie||'')}${coords?`${p.locatie?'\n':''}${p.lat}, ${p.lon} · <a href="${gmaps}" target="_blank" rel="noopener">Google Maps</a> · <a href="${osm}" target="_blank" rel="noopener">OpenStreetMap</a>`:''}</dd>`:''}
  ${row('Cine o consumă',p.consumatori,'consumatori')}${row('La ce e folosită',p.utilizari,'utilizari')}${row('Notițe',p.notite,'notite')}
  </dl>
  <div class="verify">
